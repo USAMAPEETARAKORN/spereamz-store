@@ -279,9 +279,6 @@ export default function POSPage() {
               </button>
             ))}
             </div>
-            <button onClick={seedDummyData} className="ml-auto bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-xs font-bold">
-              + เสกข้อมูลทดสอบ
-            </button>
           </div>
         </div>
 
