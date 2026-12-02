@@ -1,5 +1,7 @@
+// app/layout.jsx
 import './globals.css'
 import BottomMenu from '@/components/shared/BottomMenu'
+import SyncManager from "@/components/shared/SyncManager";
 import { Prompt } from 'next/font/google' 
 
 const prompt = Prompt({
@@ -9,10 +11,10 @@ const prompt = Prompt({
 })
 
 export const metadata = {
-  title: 'Spereamz Store',
-  description: 'Offline-first POS and Inventory Management',
-  manifest: '/manifest.json', // สำหรับ PWA
-}
+  title: "Spereamz Store",
+  description: "POS & Stock Management",
+  manifest: "/manifest.json", // (ใส่ไว้สำหรับ Step PWA ด้วยเลย)
+};
 
 export default function RootLayout({ children }) {
   return (
@@ -21,7 +23,7 @@ export default function RootLayout({ children }) {
         <main className="container mx-auto max-w-screen-xl min-h-screen">
           {children}
         </main>
-        
+        <SyncManager />
         {/* เมนูด้านล่าง คงที่เสมอ */}
         <BottomMenu />
       </body>

@@ -116,7 +116,13 @@ export default function CategoryModal({ isOpen, onClose, mode = "add", editCateg
                   onChange={() => toggleProduct(product.pro_id)}
                   className="w-4 h-4 rounded border-gray-300 text-gray-800 focus:ring-gray-800"
                 />
-                <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center shrink-0"><Image size={22} className="text-gray-400" strokeWidth={1.8} /></div>
+                <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center shrink-0 overflow-hidden">
+                  {product.image ? (
+                    <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <Image size={22} className="text-gray-400" strokeWidth={1.8} />
+                  )}
+                </div>
                 <span className="text-sm font-medium">{product.name}</span>
               </label>
             ))}

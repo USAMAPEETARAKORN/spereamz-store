@@ -180,9 +180,18 @@ export default function POSPage() {
       return;
     }
 
+    // สร้าง ID แบบไม่ซ้ำ (รองรับทั้ง HTTPS/localhost และทดสอบผ่าน IP มือถือ)
+    const genId = (prefix) =>
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? `${prefix}_${crypto.randomUUID()}`
+        : `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+
     try {
       await db.transaction('rw', db.orders, db.order_items, db.products, async () => {
-        const orderId = await db.orders.add({
+        const orderId = genId('ord');
+
+        await db.orders.add({
+          order_id: orderId, // เพิ่ม order_id เข้าไปตรงๆ
           event_id: activeEvent.event_id, 
           total: netTotal + manualDiscountAmount + autoPromoDiscount, 
           autoPromoDiscount,
@@ -195,8 +204,14 @@ export default function POSPage() {
 
         for (const item of cartItems) {
           await db.order_items.add({
-            order_id: orderId, pro_id: item.pro_id, name: item.name, price: item.sale_price, qty: item.qty
+            id: genId('item'), // เพิ่ม id แบบไม่ซ้ำ เพื่อใช้ sync กับ Supabase
+            order_id: orderId,
+            pro_id: item.pro_id,
+            name: item.name,
+            price: item.sale_price,
+            qty: item.qty
           });
+
           const product = await db.products.get(item.pro_id);
           if (product) {
             await db.products.update(item.pro_id, { 
@@ -205,9 +220,12 @@ export default function POSPage() {
           }
         }
       });
+
       useCartStore.getState().clearCart();
     } catch (error) {
+      console.error("Checkout error:", error);
       alert("เกิดข้อผิดพลาดในการบันทึกบิล");
+      throw error; // ส่งต่อ error เพื่อไม่ให้ Modal ขึ้นว่าชำระเงินสำเร็จทั้งที่พัง
     }
   };
 
@@ -274,8 +292,16 @@ export default function POSPage() {
             return (
               <div key={product.pro_id} className={`bg-white p-3 rounded-[20px] border flex flex-col h-full transition-all ${isOutOfStock ? 'border-red-100 bg-red-50/20' : 'border-gray-100'}`}>
                 
-                <div className={`bg-gray-100 h-32 rounded-xl w-full mb-3 flex items-center justify-center text-gray-300 ${isOutOfStock ? 'opacity-40' : ''}`}>
-                  Image
+                <div className={`bg-gray-100 h-32 rounded-xl w-full mb-3 flex items-center justify-center text-gray-300 overflow-hidden ${isOutOfStock ? 'opacity-40' : ''}`}>
+                  {product.image ? (
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span>Image</span>
+                  )}
                 </div>
                 
                 <h3 className={`font-bold text-sm ${isOutOfStock ? 'text-gray-500' : 'text-gray-900'}`}>{product.name}</h3>

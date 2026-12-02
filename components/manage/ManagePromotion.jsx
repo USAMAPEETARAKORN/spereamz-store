@@ -229,8 +229,12 @@ export default function ManagePromotion({ onClose }) {
                         onChange={() => toggleProduct(product.pro_id)}
                         className="w-4 h-4 rounded border-gray-300 text-gray-800"
                       />
-                      <div className="w-8 h-8 bg-gray-200 rounded flex items-center justify-center shrink-0">
-                        <ImageIcon size={16} className="text-gray-400" />
+                      <div className="w-8 h-8 bg-gray-200 rounded flex items-center justify-center shrink-0 overflow-hidden">
+                        {product.image ? (
+                          <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <ImageIcon size={16} className="text-gray-400" />
+                        )}
                       </div>
                       <span className="text-sm text-gray-800">{product.name}</span>
                     </label>
