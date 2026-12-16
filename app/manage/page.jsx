@@ -17,7 +17,7 @@ export default function ManagePage() {
 
       {/* เงื่อนไข: ถ้ายังไม่ได้เลือกเมนู (activeMenu === null) ให้โชว์ปุ่ม 2 อัน */}
       {!activeMenu ? (
-        <div className="max-w-4xl mx-auto mt-10 sm:mt-20 flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
+        <div className="max-w-4xl mx-auto mt-10 sm:mt-20 flex justify-center gap-10">
           <button 
             onClick={() => setActiveMenu('promotion')}
             className="w-64 h-40 rounded-2xl shadow-sm border border-gray-100 bg-white hover:shadow-md transition-all group flex flex-col items-center justify-center gap-4"
