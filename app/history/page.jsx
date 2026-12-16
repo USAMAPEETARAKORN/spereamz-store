@@ -158,13 +158,13 @@ export default function HistoryPage() {
   );
 
   return (
-    <div className="min-h-screen pt-14 pb-32 ">
+    <div className="min-h-screen pt-14 pb-32 bg-[#F9F9F9]">
       
-      <div className="fixed top-0 left-0 w-full h-14 bg-[#4A4A4A] text-white flex items-center px-6 z-40">
-        <h1 className="text-[32px] font-black tracking-wide">Spereamz Store</h1>
+      <div className="fixed top-0 left-0 w-full h-14 bg-[#4A4A4A] text-white flex items-center px-4 sm:px-6 z-40">
+        <h1 className="text-xl sm:text-[32px] font-black tracking-wide">Spereamz Store</h1>
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         
         {/* ========================================================= */}
         {/* VIEW 1: CURRENT EVENT (หน้าสรุปยอดขายปัจจุบัน)              */}
@@ -235,7 +235,7 @@ export default function HistoryPage() {
 
                   {/* Dropdown Menu */}
                   {actionMenuOpen && (
-                    <div className="absolute top-full right-0 mt-2 w-36 bg-gray-100 border border-gray-200 rounded-xl shadow-xl z-10 py-1 overflow-hidden">
+                    <div className="absolute top-full right-0 mt-2 w-36 bg-gray-100 border border-gray-200 rounded-xl shadow-xl z-10 py-1 overflow-x-auto">
                       <button onClick={() => { setEndEventModal(true); setActionMenuOpen(false); }} className="w-full text-center px-4 py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-200 border-b border-gray-200">End Event</button>
                       <button onClick={() => { setEditMode(editMode === "edit" ? "none" : "edit"); setActionMenuOpen(false); }} className={`w-full text-center px-4 py-2.5 text-xs font-bold ${editMode === "edit" ? "bg-gray-300 text-black" : "text-gray-700 hover:bg-gray-200"} border-b border-gray-200`}>Edit</button>
                       <button onClick={() => { setEditMode(editMode === "delete" ? "none" : "delete"); setActionMenuOpen(false); }} className={`w-full text-center px-4 py-2.5 text-xs font-bold ${editMode === "delete" ? "bg-gray-300 text-black" : "text-gray-700 hover:bg-gray-200"}`}>Delete</button>
@@ -245,8 +245,8 @@ export default function HistoryPage() {
               </div>
 
               {/* Table */}
-              <div className="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm">
-                <table className="w-full text-center border-collapse">
+              <div className="bg-white rounded-xl border border-gray-100 overflow-x-auto shadow-sm">
+                <table className="w-full min-w-[600px] text-center border-collapse">
                   <thead>
                     <tr className="bg-gray-100 border-b border-gray-200 text-gray-800 font-bold text-base">
                       <th className="py-3 px-4 w-[10%]">No.</th>
@@ -324,19 +324,19 @@ export default function HistoryPage() {
               </button>
               
               <div className="relative">
-                <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" strokeWidth={2.5} />
+                <Search flex-wrap gap-3 size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" strokeWidth={2.5} />
                 <input 
                   type="text" 
                   placeholder="Search Event..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm w-72 focus:outline-none focus:border-gray-400 shadow-sm"
+                  className="pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm w-full sm:w-72 focus:outline-none focus:border-gray-400 shadow-sm"
                 />
               </div>
             </div>
 
             {/* Archive Table */}
-            <div className="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm max-w-5xl mx-auto">
+            <div className="bg-white rounded-xl border border-gray-100 overflow-x-auto shadow-sm max-w-5xl mx-auto">
               <table className="w-full text-center border-collapse">
                 <thead>
                   <tr className="bg-gray-100 border-b border-gray-200 text-gray-800 font-bold text-base">
@@ -396,7 +396,7 @@ export default function HistoryPage() {
 
         return (
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-[24px] w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="bg-white rounded-[24px] w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-x-auto">
               
               <div className="p-6 pb-2 relative shrink-0">
                 <button onClick={() => setArchiveDetailModal({ isOpen: false, event: null })} className="absolute top-6 right-6 text-gray-400 hover:text-gray-800"><X size={24} /></button>

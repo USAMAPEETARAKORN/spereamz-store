@@ -16,7 +16,7 @@ export default function BottomMenu() {
 
     return (
         <div className="fixed bottom-3 left-0 right-0 z-50 flex justify-center px-4">
-            <nav className="flex items-center justify-between w-fit h-[42px] px-3 gap-5 rounded-full bg-[#EEF0F1] shadow-sm">
+            <nav className="flex items-center justify-between w-fit max-w-[95vw] h-[42px] px-2 sm:px-3 gap-1 sm:gap-5 rounded-full bg-[#EEF0F1] shadow-sm">
 
                 {menuItems.map((item) => {
                     const Icon = item.icon;
@@ -42,13 +42,13 @@ export default function BottomMenu() {
                                         : "text-[#111111] hover:bg-white/60"
                                     }
 
-                                    ${item.path === "/" ? "w-[110px]" : "px-4"}
+                                    ${item.path === "/" ? "w-12 sm:w-[110px]" : "px-2.5 sm:px-4"}
                                 `}
                             >
-                                <Icon size={25} strokeWidth={2} />
+                                <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2} />
 
                                 {item.path !== "/" && (
-                                    <span className="text-[15px] font-medium ">
+                                    <span className="text-xs sm:text-[15px] font-medium">
                                         {item.name}
                                     </span>
                                 )}

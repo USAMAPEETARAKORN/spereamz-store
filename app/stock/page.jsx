@@ -237,37 +237,37 @@ export default function StockPage() {
   };
 
   return (
-    <div className="min-h-screen pt-14 pb-32 bg-white">
+    <div className="min-h-screen pt-14 pb-32 bg-[#F9F9F9]">
       
       {/* 1. Header แถบสีดำด้านบนสุด */}
       <div className="fixed top-0 left-0 w-full h-14 bg-[#4A4A4A] text-white flex items-center px-6 z-40">
-        <h1 className="text-[32px] font-black tracking-wide">Spereamz Store</h1>
+        <h1 className="text-xl sm:text-[32px] font-black tracking-wide">Spereamz Store</h1>
       </div>
       
       <div className="max-w-6xl mx-auto px-6 py-8">
         
         {/* หัวข้อ Stock & Tabs */}
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
           <div className="flex items-center gap-1">
-            <h1 className="text-[36px] font-black text-gray-800">Stock</h1>
+            <h1 className="text-2xl sm:text-[36px] font-black text-gray-800">Stock</h1>
             <button 
               onClick={() => activeTab === "Product" ? openProductModal("add") : openCatModal("add")}
               className="mt-1 text-gray-700 hover:text-black transition-colors"
             >
-              <CopyPlus size={30} strokeWidth={2.3} />
+              <CopyPlus size={28} strokeWidth={2.3} />
             </button>
           </div>
 
           <div className="flex gap-2">
             <button 
               onClick={() => setActiveTab("Product")}
-              className={`px-6 py-2 rounded-full text-sm font-semibold transition-all ${activeTab === "Product" ? "bg-[#4A4A4A] text-white shadow-sm" : "bg-gray-400 text-white hover:bg-gray-500"}`}
+              className={`px-5 sm:px-6 py-2 rounded-full text-sm font-semibold transition-all ${activeTab === "Product" ? "bg-[#4A4A4A] text-white shadow-sm" : "bg-gray-400 text-white hover:bg-gray-500"}`}
             >
               Product
             </button>
             <button 
               onClick={() => setActiveTab("Categories")}
-              className={`px-6 py-2 rounded-full text-sm font-semibold transition-all ${activeTab === "Categories" ? "bg-[#4A4A4A] text-white shadow-sm" : "bg-gray-400 text-white hover:bg-gray-500"}`}
+              className={`px-5 sm:px-6 py-2 rounded-full text-sm font-semibold transition-all ${activeTab === "Categories" ? "bg-[#4A4A4A] text-white shadow-sm" : "bg-gray-400 text-white hover:bg-gray-500"}`}
             >
               Categories
             </button>
@@ -275,7 +275,7 @@ export default function StockPage() {
         </div>
 
         {/* Search & Filters */}
-        <div className="flex justify-between items-center mb-8">
+         <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mb-6">
           <div className="relative">
             <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" strokeWidth={2.5} />
             <input 
@@ -283,7 +283,7 @@ export default function StockPage() {
               placeholder="Search..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-4 py-1.5 border border-gray-200 rounded-lg text-sm w-64 focus:outline-none focus:border-gray-400"
+              className="pl-10 pr-4 py-1.5 border border-gray-200 rounded-lg text-sm w-full sm:w-64 bg-white focus:outline-none focus:border-gray-400"
             />
           </div>
           
@@ -292,7 +292,7 @@ export default function StockPage() {
               <select 
                 value={catFilter}
                 onChange={(e) => setCatFilter(e.target.value)}
-                className="appearance-none py-1.5 pl-4 pr-10 border border-gray-200 rounded-lg text-sm bg-gray-50 text-gray-700 font-semibold focus:outline-none cursor-pointer"
+                className="w-full sm:w-auto appearance-none py-1.5 pl-4 pr-10 border border-gray-200 rounded-lg text-sm bg-white text-gray-700 font-semibold focus:outline-none cursor-pointer"
               >
                 <option value="All">Category</option>
                 <option value="Uncategorized">ไม่มีหมวดหมู่</option>
@@ -307,8 +307,8 @@ export default function StockPage() {
         {/* TAB: PRODUCT                     */}
         {/* ============================== */}
         {activeTab === "Product" && (
-          <div className="w-full">
-            <table className="w-full text-center border-collapse">
+          <div className="w-full overflow-x-auto pb-32">
+            <table className="w-full min-w-[750px] text-center border-collapse">
               <thead>
                 <tr className="border-b-2 border-gray-300 text-gray-800 font-bold text-[15px]">
                   <th className="py-4 px-2 w-[10%] text-center">Cat_ID</th>
@@ -378,8 +378,8 @@ export default function StockPage() {
         {/* TAB: CATEGORIES                */}
         {/* ============================== */}
         {activeTab === "Categories" && (
-          <div className="w-full max-w-4xl mx-auto">
-            <table className="w-full text-center border-collapse">
+          <div className="w-full overflow-x-auto pb-32">
+            <table className="w-full min-w-[750px] text-center border-collapse">
               <thead>
                 <tr className="border-b-2 border-gray-300 text-gray-800 font-bold text-[15px]">
                   <th className="py-4 px-6 w-[25%] text-center">Cat_ID</th>

@@ -7,9 +7,10 @@ import { useCartStore } from "@/store/useCartStore";
 import { Edit } from "lucide-react";
 import PaymentModal from "@/components/pos/PaymentModal";
 import CategoryModal from "@/components/pos/CategoryModal";
-import { seedDummyData } from "@/utils/seedData";
+import { Edit, ShoppingBag, X } from "lucide-react";
 
 export default function POSPage() {
+  const [showMobileCart, setShowMobileCart] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [showCatDropdown, setShowCatDropdown] = useState(false);
@@ -230,6 +231,7 @@ export default function POSPage() {
   };
 
   const safeTotal = isNaN(netTotal) ? 0 : (netTotal || 0);
+  const totalCartQty = cartItems.reduce((sum, item) => sum + item.qty, 0);
 
   const openCatModal = (mode) => {
     setShowCatDropdown(false);
@@ -242,24 +244,24 @@ export default function POSPage() {
     <div className="fixed inset-0 top-14 flex overflow-hidden bg-[#F9F9F9] pb-16"> 
       
       {/* Header */}
-      <div className="fixed top-0 left-0 w-full h-14 bg-[#4A4A4A] text-white flex justify-between items-center px-6 z-40">
-        <h1 className="text-[32px] font-black tracking-wide">Spereamz Store</h1>
-        <div className="text-right">
+      <div className="fixed top-0 left-0 w-full h-14 bg-[#4A4A4A] text-white flex justify-between items-center px-4 sm:px-6 z-40">
+        <h1 className="text-xl sm:text-[32px] font-black tracking-wide shrink-0">Spereamz Store</h1>
+        <div className="text-right truncate ml-2">
           {activeEvent ? (
-            <p className="text-lg font-bold tracking-wide">
-              {formatDateDisplay(activeEvent.start_date)} <span className="ml-2 uppercase">{activeEvent.event_name}</span>
+            <p className="text-xs sm:text-lg font-bold tracking-wide truncate">
+              {formatDateDisplay(activeEvent.start_date)} <span className="ml-1 sm:ml-2 uppercase"> {activeEvent.event_name}</span>
             </p>
           ) : (
-            <p className="text-sm text-orange-300 font-medium">ยังไม่มี Event ที่เปิดอยู่</p>
+            <p className="text-xs sm:text-sm text-orange-300 font-medium">ยังไม่มี Event ที่เปิดอยู่</p>
           )}
         </div>
       </div>
 
       {/* ฝั่งซ้าย: พื้นที่แสดงสินค้า */}
       <div className="flex-1 overflow-y-auto p-6">
-        <div className="mb-4 relative">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 ">
-            <p className="text-lg font-bold text-gray-700">Category</p>
+            <p className="text-base sm:text-lg font-bold text-gray-700">Category</p>
             <div className="flex relative">
               <button onClick={() => setShowCatDropdown(!showCatDropdown)} className=" hover:bg-gray-200 rounded">
                 <Edit size={18} className="text-gray-600" />

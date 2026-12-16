@@ -8,16 +8,16 @@ export default function ManagePage() {
   const [activeMenu, setActiveMenu] = useState(null); 
 
   return (
-    <div className="min-h-screen pt-14 pb-20 px-6">
+    <div className="min-h-screen pt-14 pb-24 px-4 sm:px-6 bg-[#F9F9F9]">
       
       {/* Header */}
-      <div className="fixed top-0 left-0 w-full h-14 bg-[#4A4A4A] text-white flex items-center px-6 z-40">
-        <h1 className="text-[32px] font-black tracking-wide">Spereamz Store</h1>
+      <div className="fixed top-0 left-0 w-full h-14 bg-[#4A4A4A] text-white flex items-center px-4 sm:px-6 z-40">
+        <h1 className="text-xl sm:text-[32px] font-black tracking-wide">Spereamz Store</h1>
       </div>
 
       {/* เงื่อนไข: ถ้ายังไม่ได้เลือกเมนู (activeMenu === null) ให้โชว์ปุ่ม 2 อัน */}
       {!activeMenu ? (
-        <div className="max-w-4xl mx-auto mt-20 flex justify-center gap-10">
+        <div className="max-w-4xl mx-auto mt-10 sm:mt-20 flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
           <button 
             onClick={() => setActiveMenu('promotion')}
             className="w-64 h-40 rounded-2xl shadow-sm border border-gray-100 bg-white hover:shadow-md transition-all group flex flex-col items-center justify-center gap-4"
