@@ -368,7 +368,7 @@ export default function POSPage() {
       <div
         className={`${
           showMobileCart ? "fixed inset-0 top-14 bottom-16 z-40 flex" : "hidden"
-        } md:static md:flex w-full md:w-[300px] lg:w-[380px] bg-[#FAFAFA] flex-col border-l border-gray-200`}
+        } md:static md:flex w-full md:w-[250px] lg:w-[300px] bg-[#FAFAFA] flex-col border-l border-gray-200`}
       >
         {/* Header Order */}
         <div className="px-6 py-4 md:py-5">
