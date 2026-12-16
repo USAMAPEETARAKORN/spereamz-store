@@ -244,7 +244,7 @@ export default function StockPage() {
         <h1 className="text-xl sm:text-[32px] font-black tracking-wide">Spereamz Store</h1>
       </div>
       
-      <div className="max-w-6xl mx-auto px-6 py-8">
+      <div className="max-w-6xl mx-auto px-6 py-8 bg-transparent">
         
         {/* หัวข้อ Stock & Tabs */}
         <div className="flex flex-wrap justify-between items-center gap-3 mb-6">

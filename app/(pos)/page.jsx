@@ -7,9 +7,40 @@ import { useCartStore } from "@/store/useCartStore";
 import { Edit } from "lucide-react";
 import PaymentModal from "@/components/pos/PaymentModal";
 import CategoryModal from "@/components/pos/CategoryModal";
-import { Edit, ShoppingBag, X } from "lucide-react";
+import { Edit } from "lucide-react";
 
 export default function POSPage() {
+  const [stockWarning, setStockWarning] = useState("");
+
+  const showStockWarning = (message) => {
+    setStockWarning(message);
+    setTimeout(() => {
+      setStockWarning((prev) => (prev === message ? "" : prev));
+    }, 2500);
+  };
+
+  const handleAddToCart = (product) => {
+    if (product.qty_event <= 0) return;
+    const inCart = cartItems.find((item) => item.pro_id === product.pro_id);
+    const currentQty = inCart ? inCart.qty : 0;
+
+    if (currentQty >= product.qty_event) {
+      showStockWarning(`⚠️ "${product.name}" มีสต็อกหน้างานแค่ ${product.qty_event} ชิ้น เพิ่มอีกไม่ได้แล้ว`);
+      return;
+    }
+    addToCart(product);
+  };
+
+  const handleIncreaseQty = (item) => {
+    const product = products.find((p) => p.pro_id === item.pro_id);
+    const maxQty = product?.qty_event ?? 0;
+
+    if (item.qty >= maxQty) {
+      showStockWarning(`⚠️ "${item.name}" มีสต็อกหน้างานแค่ ${maxQty} ชิ้น เพิ่มอีกไม่ได้แล้ว`);
+      return;
+    }
+    increaseQty(item.pro_id);
+  };
   const [showMobileCart, setShowMobileCart] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
@@ -231,7 +262,7 @@ export default function POSPage() {
   };
 
   const safeTotal = isNaN(netTotal) ? 0 : (netTotal || 0);
-  const totalCartQty = cartItems.reduce((sum, item) => sum + item.qty, 0);
+ 
 
   const openCatModal = (mode) => {
     setShowCatDropdown(false);
@@ -256,6 +287,13 @@ export default function POSPage() {
           )}
         </div>
       </div>
+
+      {/* แถบแจ้งเตือนเมื่อกดเกินสต็อก */}
+      {stockWarning && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-red-600 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-bold max-w-[92vw] text-center">
+          {stockWarning}
+        </div>
+      )}
 
       {/* ฝั่งซ้าย: พื้นที่แสดงสินค้า */}
       <div className="flex-1 overflow-y-auto p-6">
@@ -288,6 +326,8 @@ export default function POSPage() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {products.map((product) => {
             const isOutOfStock = product.qty_event <= 0;
+            const inCartQty = cartItems.find((i) => i.pro_id === product.pro_id)?.qty || 0;
+            const isMaxedOut = !isOutOfStock && inCartQty >= product.qty_event;
             return (
               <div key={product.pro_id} className={`bg-white p-3 rounded-[20px] border flex flex-col h-full transition-all ${isOutOfStock ? 'border-red-100 bg-red-50/20' : 'border-gray-100'}`}>
                 
@@ -302,6 +342,8 @@ export default function POSPage() {
                     <span>Image</span>
                   )}
                 </div>
+
+                
                 
                 <h3 className={`font-bold text-sm ${isOutOfStock ? 'text-gray-500' : 'text-gray-900'}`}>{product.name}</h3>
                 
@@ -315,16 +357,22 @@ export default function POSPage() {
                   )}
                 </div>
                 
-                <button 
+                 <button
                   disabled={isOutOfStock}
-                  onClick={() => addToCart(product)} 
+                  onClick={() => handleAddToCart(product)}
                   className={`mt-auto w-full border font-medium text-xs py-2 rounded-lg transition-colors ${
-                    isOutOfStock 
-                    ? 'border-gray-200 text-gray-300 bg-gray-50 cursor-not-allowed' 
-                    : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                    isOutOfStock
+                      ? "border-gray-200 text-gray-300 bg-gray-50 cursor-not-allowed"
+                      : isMaxedOut
+                      ? "border-orange-200 text-orange-600 bg-orange-50 hover:bg-orange-100"
+                      : "border-gray-300 text-gray-700 hover:bg-gray-50"
                   }`}
                 >
-                  Add to Cart
+                  {isOutOfStock
+                    ? "สินค้าหมด"
+                    : isMaxedOut
+                    ? `ครบจำนวนแล้ว (${inCartQty})`
+                    : "Add to Cart"}
                 </button>
               </div>
             );
@@ -332,24 +380,63 @@ export default function POSPage() {
         </div>
       </div>
 
-      {/* ฝั่งขวา: ตะกร้าสินค้า */}
-      <div className="w-80 bg-[#FAFAFA] flex flex-col">
-        <div className="px-6 py-5 ">
-          <p className="text-xl font-bold text-gray-900 border-b-2 border-gray-400">Order</p>
+      {/* ฝั่งขวา: ตะกร้าสินค้า (ขยายกว้างขึ้นเป็น 380-420px และตัวอักษรใหญ่กดง่ายขึ้น) */}
+      <div
+        className={`${
+          showMobileCart ? "fixed inset-0 top-14 bottom-16 z-40 flex" : "hidden"
+        } md:static md:flex w-full md:w-[380px] lg:w-[420px] bg-[#FAFAFA] flex-col border-l border-gray-200`}
+      >
+        {/* Header Order */}
+        <div className="px-6 py-4 md:py-5">
+          <div className="flex justify-between items-center border-b-2 border-gray-400 pb-2">
+            <p className="text-2xl font-black text-gray-900">Order</p>
+            <button
+              onClick={() => setShowMobileCart(false)}
+              className="md:hidden text-gray-500 hover:text-black p-1"
+            >
+              <X size={24} />
+            </button>
+          </div>
         </div>
-        <div className="flex-1 overflow-y-auto px-6 space-y-4 ">
+
+        {/* รายการสินค้าในตะกร้า */}
+        <div className="flex-1 overflow-y-auto px-6 space-y-4">
           {cartItems.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-gray-400 text-[16px] text-sm">ยังไม่มีรายการ</div>
+            <div className="h-full flex items-center justify-center text-gray-400 text-base">
+              ยังไม่มีรายการ
+            </div>
           ) : (
             cartItems.map((item) => (
-              <div key={item.pro_id} className="flex justify-between items-center text-[15px] text-sm">
-                <p className="font-medium text-gray-800 w-[45%] truncate">{item.name}</p>
-                <div className="flex items-center gap-2">
-                  <button onClick={() => decreaseQty(item.pro_id)} className="text-gray-700 hover:text-black font-bold px-1">−</button>
-                  <span className="text-center text-xs font-bold text-gray-900 bg-gray-200 rounded px-2 py-0.5">{item.qty}</span>
-                  <button onClick={() => increaseQty(item.pro_id)} disabled={item.qty >= products.find(p => p.pro_id === item.pro_id)?.qty_event} className="text-gray-700 hover:text-black text-[17px] font-bold px-0.5 disabled:opacity-30">+</button>
+              <div key={item.pro_id} className="flex justify-between items-center gap-2 py-1">
+                <p className="font-semibold text-gray-900 text-base flex-1 line-clamp-2 leading-snug">
+                  {item.name}
+                </p>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={() => decreaseQty(item.pro_id)}
+                    className="w-7 h-7 flex items-center justify-center rounded-md bg-gray-200/70 hover:bg-gray-300 text-gray-800 font-bold text-base"
+                  >
+                    −
+                  </button>
+                  <span className="min-w-[28px] text-center text-sm font-bold text-gray-900">
+                    {item.qty}
+                  </span>
+                  <button
+                    onClick={() => handleIncreaseQty(item)}
+                    className={`w-7 h-7 flex items-center justify-center rounded-md font-bold text-base ${
+                      item.qty >= (products.find((p) => p.pro_id === item.pro_id)?.qty_event ?? 0)
+                        ? "bg-gray-100 text-gray-300 cursor-not-allowed"
+                        : "bg-gray-200/70 hover:bg-gray-300 text-gray-800"
+                    }`}
+                  >
+                    +
+                  </button>
                 </div>
-                <p className="w-[20%] text-right font-medium text-gray-800">{item.sale_price * item.qty} ฿</p>
+
+                <p className="w-20 text-right font-bold text-gray-900 text-base shrink-0">
+                  {item.sale_price * item.qty} ฿
+                </p>
               </div>
             ))
           )}
@@ -357,21 +444,25 @@ export default function POSPage() {
 
         {/* ส่วนลดโปรโมชัน (เส้นประ) */}
         <div className="px-6 pb-2 mt-4">
-          <div className="border-t border-dashed border-t-2 border-gray-300 pt-4 space-y-2">
-            
-            {/* โชว์ทุกโปรที่เข้าเงื่อนไข */}
-            {appliedPromos && appliedPromos.length > 0 && appliedPromos.map((promo, idx) => (
-               <div key={idx} className="flex justify-between items-center text-xs text-green-600 font-bold mb-1">
-                 <span>{promo.name}</span>
-                 <span>- {promo.discount} ฿</span>
-               </div>
-            ))}
+          <div className="border-t-2 border-dashed border-gray-300 pt-4 space-y-2">
+            {appliedPromos &&
+              appliedPromos.length > 0 &&
+              appliedPromos.map((promo, idx) => (
+                <div key={idx} className="flex justify-between items-center text-sm text-green-600 font-bold mb-1">
+                  <span>{promo.name}</span>
+                  <span>- {promo.discount} ฿</span>
+                </div>
+              ))}
 
-            {/* 🚨 แจ้งเตือนโปรโมชัน (ถ้ามี) โชว์เป็นสีแดง/ส้ม */}
             {promoHints && promoHints.length > 0 && (
-              <div className="mt-2 bg-red-50 p-2.5 rounded-lg border border-red-100 space-y-1.5 shadow-sm">
+              <div className="mt-2 bg-red-50 p-3 rounded-lg border border-red-100 space-y-1.5 shadow-sm">
                 {promoHints.map((hint, idx) => (
-                  <p key={idx} className={`text-[11px] font-bold leading-tight ${hint.includes("🔥") ? "text-red-600" : "text-orange-600"}`}>
+                  <p
+                    key={idx}
+                    className={`text-xs font-bold leading-snug ${
+                      hint.includes("🔥") ? "text-red-600" : "text-orange-600"
+                    }`}
+                  >
                     {hint}
                   </p>
                 ))}
@@ -380,40 +471,47 @@ export default function POSPage() {
 
             {/* Dropdown ส่วนลด % */}
             {cartItems.length > 0 && (
-              <div className="flex items-center gap-2 mt-2 pt-1 ">
-                <span className=" border-gray-200 text-gray-500 rounded px-2 py-1 text-xs font-bold">%</span>
-                <select 
+              <div className="flex items-center gap-2 mt-2 pt-1">
+                <span className="text-gray-600 px-1 text-sm font-bold">%</span>
+                <select
                   value={manualDiscountPercent}
                   onChange={(e) => setManualDiscount(Number(e.target.value))}
-                  className="flex-1 bg-gary border border-gray-200 text-gray-900 text-xs rounded-md px-2 py-1 focus:outline-none"
+                  className="flex-1 bg-white border border-gray-300 text-gray-900 font-medium text-sm rounded-lg px-2.5 py-1.5 focus:outline-none"
                 >
                   <option value={0}>ไม่ใช้ส่วนลด %</option>
-                  {percentPromotions.map(promo => {
-                    const discountValue = promo.conditions?.percent || 0; 
-                    return <option key={promo.promo_id} value={discountValue}>{promo.promo_name} (ลด {discountValue}%)</option>;
+                  {percentPromotions.map((promo) => {
+                    const discountValue = promo.conditions?.percent || 0;
+                    return (
+                      <option key={promo.promo_id} value={discountValue}>
+                        {promo.promo_name} (ลด {discountValue}%)
+                      </option>
+                    );
                   })}
                 </select>
                 {manualDiscountAmount > 0 && (
-                  <span className="text-xs text-green-600 font-bold">- {manualDiscountAmount.toFixed(2)} ฿</span>
+                  <span className="text-sm text-green-600 font-bold shrink-0">
+                    - {manualDiscountAmount.toFixed(2)} ฿
+                  </span>
                 )}
               </div>
             )}
           </div>
         </div>
 
-        <div className="px-6 pb-6 pt-2 border-gray-300 bg-[#FAFAFA]">
-          <div className="flex justify-between items-center mb-4 text-base font-bold text-gray-900 border-t border-dashed border-t-2 border-gray-300 pt-4 ">
-            <span className="text-[17px] ">Total :</span>
-            <span className="text-[17px] ">{safeTotal} ฿</span>
+        {/* ยอดรวม & ปุ่ม Payment */}
+        <div className="px-6 pb-6 pt-2 bg-[#FAFAFA]">
+          <div className="flex justify-between items-center mb-4 font-black text-gray-900 border-t-2 border-dashed border-gray-300 pt-4">
+            <span className="text-xl">Total :</span>
+            <span className="text-xl">{safeTotal} ฿</span>
           </div>
-          <button 
-            disabled={cartItems.length === 0 || !activeEvent} 
+          <button
+            disabled={cartItems.length === 0 || !activeEvent}
             onClick={() => setIsPaymentOpen(true)}
-            className="w-full bg-[#5A5A5A] text-white py-1 mt-2 text-[15px] mb-4 rounded-md disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-gray-600"
+            className="w-full bg-[#5A5A5A] text-white py-2.5 text-base font-bold rounded-xl disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-gray-700 transition-colors"
           >
             Payment
           </button>
-        </div> 
+        </div>
       </div>
 
       <PaymentModal isOpen={isPaymentOpen} onClose={() => setIsPaymentOpen(false)} netTotal={netTotal} onConfirm={processCheckout} />
