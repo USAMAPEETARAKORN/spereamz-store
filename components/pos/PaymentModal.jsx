@@ -103,7 +103,7 @@ export default function PaymentModal({ isOpen, onClose, netTotal, onConfirm }) {
                   </div>
 
                   {/* ช่องแสดงเงินรับมา */}
-                  <div className="text-right text-3xl font-bold p-3 border-b-2 border-gray-200">
+                  <div className="text-right text-3xl font-bold text-gray-900 p-3 border-b-2 border-gray-200">
                     {receiveCash}
                   </div>
 
@@ -114,7 +114,7 @@ export default function PaymentModal({ isOpen, onClose, netTotal, onConfirm }) {
                         key={btn}
                         onClick={() => handleNumpad(btn)}
                         className={`py-3 text-lg font-bold rounded-lg ${
-                          btn === "C" ? "bg-red-50 text-red-500" : btn === "DEL" ? "bg-gray-100" : "bg-gray-50 hover:bg-gray-200 border border-gray-100"
+                          btn === "C" ? "bg-red-50 text-red-500" : btn === "DEL" ? "bg-gray-100 text-gray-800" : "bg-gray-50 text-gray-900 hover:bg-gray-200 border border-gray-100"
                         }`}
                       >
                         {btn === "DEL" ? <Delete size={20} className="mx-auto" /> : btn}

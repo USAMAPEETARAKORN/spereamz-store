@@ -343,9 +343,9 @@ export default function POSPage() {
               <div key={item.pro_id} className="flex justify-between items-center text-[15px] text-sm">
                 <p className="font-medium text-gray-800 w-[45%] truncate">{item.name}</p>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => decreaseQty(item.pro_id)} className="text-gray-400 hover:text-black font-bold px-1">−</button>
-                  <span className="text-center text-xs bg-gray-100 rounded px-2">{item.qty}</span>
-                  <button onClick={() => increaseQty(item.pro_id)} disabled={item.qty >= products.find(p => p.pro_id === item.pro_id)?.qty_event} className="text-gray-400 hover:text-black text-[17px] font-bold px-0.5 disabled:opacity-30">+</button>
+                  <button onClick={() => decreaseQty(item.pro_id)} className="text-gray-700 hover:text-black font-bold px-1">−</button>
+                  <span className="text-center text-xs font-bold text-gray-900 bg-gray-200 rounded px-2 py-0.5">{item.qty}</span>
+                  <button onClick={() => increaseQty(item.pro_id)} disabled={item.qty >= products.find(p => p.pro_id === item.pro_id)?.qty_event} className="text-gray-700 hover:text-black text-[17px] font-bold px-0.5 disabled:opacity-30">+</button>
                 </div>
                 <p className="w-[20%] text-right font-medium text-gray-800">{item.sale_price * item.qty} ฿</p>
               </div>
@@ -383,7 +383,7 @@ export default function POSPage() {
                 <select 
                   value={manualDiscountPercent}
                   onChange={(e) => setManualDiscount(Number(e.target.value))}
-                  className="flex-1 bg-gary border border-gray-200 text-gray-600 text-xs rounded-md px-2 py-1 focus:outline-none"
+                  className="flex-1 bg-gary border border-gray-200 text-gray-900 text-xs rounded-md px-2 py-1 focus:outline-none"
                 >
                   <option value={0}>ไม่ใช้ส่วนลด %</option>
                   {percentPromotions.map(promo => {
