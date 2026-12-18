@@ -45,11 +45,15 @@ export default function ManageEvent({ onClose }) {
 
   const handleSave = async () => {
     try {
+      const payload = {
+        ...formData,
+        booth_fee: Number(formData.booth_fee) || 0,
+      };
       if (modalConfig.mode === "add") {
         const newId = `ev_${Date.now()}`;
-        await db.events.add({ ...formData, event_id: newId });
+        await db.events.add({ ...payload, event_id: newId });
       } else {
-        await db.events.update(modalConfig.event.event_id, formData);
+        await db.events.update(modalConfig.event.event_id, payload);
       }
       setModalConfig({ isOpen: false, mode: "add", event: null });
       showSuccess(modalConfig.mode === "add" ? "เพิ่ม Event เรียบร้อย" : "Update เรียบร้อย");
